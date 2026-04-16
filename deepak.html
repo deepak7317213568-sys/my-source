@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Learning</title>
+
+<style>
+body { font-family: Arial; margin:0; background:#eef2f7; }
+
+.hero {
+  background: linear-gradient(120deg,#5a2d82,#ff9800);
+  color:white;
+  padding:60px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.hero h1 { font-size:40px; }
+
+.hero button {
+  background:white;
+  color:#5a2d82;
+  padding:10px 20px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+@keyframes fadeIn {
+  from { opacity:0; transform: translateY(10px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+header { background:#5a2d82; color:white; padding:15px; text-align:center; }
+
+.container { padding:20px; max-width:500px; margin:auto; animation: fadeIn 0.6s ease; }
+
+input, select { padding:10px; margin:5px 0; width:100%; border-radius:6px; border:1px solid #ccc; }
+
+button {
+  padding:10px;
+  margin-top:10px;
+  width:100%;
+  background:#ff9800;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover {
+  transform:scale(1.05);
+  background:#e68900;
+}
+
+.small-btn {
+  width:auto;
+  padding:6px 12px;
+  font-size:14px;
+  margin:5px;
+}
+
+.link { color:blue; cursor:pointer; text-align:center; display:block; margin-top:10px; font-weight:bold; }
+.hidden { display:none; }
+
+nav {
+  background:#3d1c5c;
+  padding:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.profile { color:white; cursor:pointer; }
+
+.course {
+  background-size: cover;
+  background-position: center;
+  height: 220px;
+  color:white;
+  padding:20px;
+  margin:15px;
+  border-radius:12px;
+  position:relative;
+}
+
+.course::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  border-radius:12px;
+}
+
+.course-content { position:relative; z-index:2; }
+
+.card {
+  background:white;
+  padding:15px;
+  margin:10px;
+  border-radius:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="hero">
+<div>
+<h1>Learn Smarter 🚀</h1>
+<p>Upgrade your skills with premium courses</p>
+<button onclick="showLogin()">Start Learning</button>
+</div>
+<img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" width="200">
+</div>
+
+<header>
+<h2>📚 Smart Learning Classes</h2>
+</header>
+
+<div class="container" id="loginPage">
+<h3>Login</h3>
+<input type="email" id="loginEmail" placeholder="Enter Email">
+<input type="password" id="loginPass" placeholder="Password">
+<button onclick="login()">Login</button>
+<span class="link" onclick="showSignup()">👉 New Student? Signup</span>
+</div>
+
+<div class="container hidden" id="signupPage">
+<h3>Signup</h3>
+<input type="text" id="nameInput" placeholder="Full Name">
+<input type="email" id="emailInput" placeholder="Email">
+<input type="text" id="contactInput" placeholder="Contact">
+<select id="genderInput">
+<option value="">Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+<select id="cityInput">
+<option value="">Select City </option>
+<option>Lucknow</option>
+<option>Kanpur</option>
+<option>Prayagraj</option>
+<option>Varanasi</option>
+<option>Agra</option>
+</select>
+<input type="password" id="passwordInput" placeholder="Password">
+<button onclick="signup()">Signup</button>
+<span class="link" onclick="showLogin()">⬅ Back to Login</span>
+</div>
+
+<nav id="navbar" class="hidden">
+<div>
+<button onclick="showHome()">🏠 Home</button>
+<button onclick="showMyCourses()">📚 My Courses</button>
+</div>
+
+<div>
+<span class="profile" onclick="showProfile()">👤 Profile</span>
+<button class="small-btn" onclick="logout()">Logout</button>
+</div>
+</nav>
+
+<div id="home" class="hidden"></div>
+<div id="courseDetail" class="hidden"></div>
+<div id="profilePage" class="hidden"></div>
+<div id="paymentPage" class="hidden"></div>
+<div id="myCourses" class="hidden"></div>
+
+<script>
+let users = JSON.parse(localStorage.getItem('users')) || [];
+let currentUser = null;
+let enrollments = JSON.parse(localStorage.getItem('enrollments')) || {};
+
+let images = {
+Maths:"image/math.jpg",
+Physics:"image/physics.jpg",
+Chemistry:"image/chemistry.jpg",
+Biology:"image/biology.jpg",
+English:"image/english.jpg",
+Computer:"image/computer.jpg",
+AI:"image/artificial.jpg",
+"Data Science":"https://images.unsplash.com/photo-1551288049-bebda4e38f71",
+Business:"image/bussiness study.jpg",
+GK:"image/gk.jpg",
+};
+
+let courses = [
+{ name:"Maths", price:0, topics:["Algebra","Geometry","Trigonometry","Mensuration","Statistics","Probability","Graphs","Equations","Numbers","Revision"]},
+{ name:"Physics", price:599, topics:["Motion","Force","Work","Energy","Power","Gravitation","Waves","Light","Electricity","Magnetism"]},
+{ name:"Chemistry", price:699, topics:["Atoms","Molecules","Reactions","Acids","Bases","Salts","Organic","Periodic Table","Metals","Non-metals"]},
+{ name:"Biology", price:0, topics:["Cell","Tissues","Organs","Digestion","Respiration","Circulation","Reproduction","Genetics","Evolution","Health"]},
+{ name:"English", price:0, topics:["Grammar","Tenses","Vocabulary","Reading","Writing","Speaking","Listening","Comprehension","Essay","Letter"]},
+{ name:"Computer", price:899, topics:["Basics","Hardware","Software","Internet","MS Office","Programming","Networking","Security","Database","Projects"]},
+{ name:"AI", price:1499, topics:["Intro AI","ML","DL","NLP","Vision","Data","Models","Training","Ethics","Projects"]},
+{ name:"Data Science", price:1099, topics:["Python","Stats","Data Cleaning","Visualization","ML","Pandas","Numpy","EDA","Models","Projects"]},
+{ name:"Business", price:899, topics:["Management","Marketing","Finance","HR","Strategy","Planning","Leadership","Sales","Analysis","Case Study"]},
+{ name:"GK", price:0, topics:["History","Geography","Polity","Economy","Science","Current Affairs","Sports","Awards","Books","Revision"]}
+];
+
+/* SIGNUP */
+function signup(){
+let data = {
+name:nameInput.value,
+email:emailInput.value,
+contact:contactInput.value,
+gender:genderInput.value,
+city:cityInput.value,
+password:passwordInput.value
+};
+
+if(Object.values(data).includes("")) return alert("Fill all fields");
+
+users.push(data);
+localStorage.setItem('users', JSON.stringify(users));
+alert("Signup Successful");
+showLogin();
+}
+
+/* LOGIN + OTP (UNCHANGED) */
+function login(){
+let found = users.find(x => x.email===loginEmail.value && x.password===loginPass.value);
+
+if(found){
+let otp = Math.floor(1000 + Math.random()*9000);
+alert("OTP: " + otp);
+
+let input = prompt("Enter OTP");
+
+if(input == otp){
+currentUser = found;
+loginPage.classList.add('hidden');
+navbar.classList.remove('hidden');
+showHome();
+}else{
+alert("Wrong OTP");
+}
+}else{
+alert("Invalid login");
+}
+}
+
+function showSignup(){ loginPage.classList.add('hidden'); signupPage.classList.remove('hidden'); }
+function showLogin(){ signupPage.classList.add('hidden'); loginPage.classList.remove('hidden'); }
+
+function logout(){
+currentUser=null;
+navbar.classList.add('hidden');
+home.classList.add('hidden');
+loginPage.classList.remove('hidden');
+}
+
+/* HOME */
+function showHome(){
+home.classList.remove('hidden');
+courseDetail.classList.add('hidden');
+profilePage.classList.add('hidden');
+paymentPage.classList.add('hidden');
+myCourses.classList.add('hidden');
+
+let html="<h3 style='text-align:center'>Courses</h3>";
+
+courses.forEach(c=>{
+html+=`
+<div class='course' style="background-image:url('${images[c.name]}')">
+<div class='course-content'>
+<h3>${c.name}</h3>
+<button class='small-btn' onclick="viewCourse('${c.name}')">View Course</button>
+</div>
+</div>`;
+});
+
+home.innerHTML=html;
+}
+
+/* COURSE VIEW */
+function viewCourse(name){
+home.classList.add('hidden');
+courseDetail.classList.remove('hidden');
+
+let c = courses.find(x=>x.name===name);
+let topics = c.topics.map(t=>`<li>${t}</li>`).join("");
+
+let action = c.price==0 
+? `<button onclick="enroll('${name}')">Enroll</button>`
+: `<button onclick="openPayment('${name}',${c.price})">Pay ₹${c.price}</button>`;
+
+courseDetail.innerHTML=`
+<button onclick='showHome()'>⬅ Back</button>
+<h2>${name}</h2>
+<ul>${topics}</ul>
+${action}
+`;
+}
+
+/* ENROLL */
+function enroll(name){
+if(!enrollments[currentUser.email]) enrollments[currentUser.email]=[];
+enrollments[currentUser.email].push(name);
+localStorage.setItem('enrollments',JSON.stringify(enrollments));
+alert("Enrolled");
+}
+
+/* MY COURSES */
+function showMyCourses(){
+home.classList.add('hidden');
+myCourses.classList.remove('hidden');
+
+let list = enrollments[currentUser.email] || [];
+
+myCourses.innerHTML="<h3>My Courses</h3>"+list.map(c=>`
+<div class='card'>${c}</div>
+`).join("");
+}
+
+/* PAYMENT (RESTORED ORIGINAL METHOD) */
+function openPayment(name,amt){
+courseDetail.classList.add('hidden');
+paymentPage.classList.remove('hidden');
+
+paymentPage.innerHTML=`
+<h3>Payment for ${name}</h3>
+<p>Amount: ₹${amt}</p>
+<select>
+<option>UPI (deepak@upi)</option>
+<option>Debit Card</option>
+<option>Credit Card</option>
+<option>Google Pay</option>
+</select>
+<button onclick='confirmPayment("${name}")'>Pay Now</button>`;
+}
+
+function confirmPayment(name){
+enroll(name);
+alert("Payment Successful");
+showHome();
+}
+
+/* PROFILE */
+function showProfile(){
+home.classList.add('hidden');
+profilePage.classList.remove('hidden');
+
+profilePage.innerHTML=`
+<div class='card'>Name: ${currentUser.name}</div>
+<div class='card'>Email: ${currentUser.email}</div>
+<div class='card'>Contact: ${currentUser.contact}</div>
+<div class='card'>City: ${currentUser.city}</div>`;
+}
+</script>
+
+</body>
+</html>
